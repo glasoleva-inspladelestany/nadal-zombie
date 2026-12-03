@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const nav = document.querySelector(".main-nav");
   const links = [...nav.querySelectorAll("a")];
   const skipLink = document.querySelector(".skip-link");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const mouse = matchMedia("(hover: hover) and (pointer: fine)");
   const compact = matchMedia("(max-width: 53rem)");
   let timeline;
@@ -103,11 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
     activeLink?.removeAttribute("aria-current");
     link?.setAttribute("aria-current", "location");
     activeLink = link;
-  }
-
-  function markHash() {
-    const hash = location.hash === "#main" ? "#introduccio" : location.hash;
-    markCurrent(links.find((link) => link.hash === hash));
   }
 
   function render() {
@@ -236,9 +230,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function measure(keepDestination = false) {
     const navSpace = compact.matches ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
     root.style.setProperty("--nav-space", navSpace + "px");
-    if (!root.classList.contains("unboxing")) {
-      return;
-    }
 
     const previous = timeline;
     const position = previous && readPosition();
@@ -329,29 +320,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return section;
   }
 
-  function configure() {
-    stopNavigation();
-    clearTimeout(measureTimer);
-    if (reduce.matches) {
-      root.classList.remove("unboxing");
-      timeline = undefined;
-      markHash();
-      for (const piece of [story, ...chapters, card]) {
-        piece.inert = false;
-      }
-      measure();
-      if (location.hash) {
-        document.getElementById(location.hash.slice(1))?.scrollIntoView();
-      }
-    } else {
-      root.classList.add("unboxing");
-      measure();
-      if (location.hash) {
-        navigate(location.hash);
-      }
-    }
-  }
-
   for (const link of [skipLink, ...links]) {
     link.addEventListener("click", (event) => {
       if (!timeline || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -371,10 +339,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  window.addEventListener("hashchange", () => {
-    if (timeline) navigate(location.hash);
-    else markHash();
-  });
+  window.addEventListener("hashchange", () => navigate(location.hash));
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("wheel", stopNavigation, { passive: true });
   window.addEventListener("pointerdown", stopNavigation, { passive: true });
@@ -410,7 +375,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  reduce.addEventListener("change", configure);
   mouse.addEventListener("change", schedule);
 
   window.addEventListener("pointermove", (event) => {
@@ -428,5 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
     schedule();
   });
 
-  configure();
+  root.classList.add("unboxing");
+  measure();
+  if (location.hash) navigate(location.hash);
 });

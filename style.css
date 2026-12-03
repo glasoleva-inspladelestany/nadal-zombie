@@ -1,4 +1,4 @@
-/* Tipografia, índex i lectura amb el moviment desactivat */
+/* Tipografia, índex i estils de lectura */
 :root {
   color-scheme: dark;
   --white: #f2f2ef;
@@ -302,18 +302,16 @@ a {
   padding: 0.65em 0.7em 0.8em;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
-    #faq details::details-content {
-      interpolate-size: allow-keywords;
-      block-size: 0;
-      overflow: clip;
-      transition: block-size 280ms ease-in-out, content-visibility 280ms allow-discrete;
-    }
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  #faq details::details-content {
+    interpolate-size: allow-keywords;
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 280ms ease-in-out, content-visibility 280ms allow-discrete;
+  }
 
-    #faq details[open]::details-content {
-      block-size: auto;
-    }
+  #faq details[open]::details-content {
+    block-size: auto;
   }
 }
 
