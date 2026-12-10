@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function seek(position, smooth = false) {
+  function seek(position, smooth = false, section = null) {
     stopNavigation();
     const target = position / timeline.end * timeline.limit;
     const start = scroller.scrollTop;
@@ -90,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function advance(time) {
       started ??= time;
       const progress = between(time - started, 0, duration);
-      window.scrollTo({ top: start + distance * ease(progress, 0, 1), behavior: "instant" });
+      const currentTarget = section ? timeline.destinations.get(section) / timeline.end * timeline.limit : target;
+      window.scrollTo({ top: start + (currentTarget - start) * ease(progress, 0, 1), behavior: "instant" });
       drawNow();
       navigationFrame = progress < 1 ? requestAnimationFrame(advance) : 0;
     }
@@ -111,13 +112,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const position = readPosition();
-    const parallax = mouse.matches ? 1 : 0;
-    const nextPointerX = pointerX * parallax;
-    const nextPointerY = pointerY * parallax;
-    if (nextPointerX !== renderedPointerX || nextPointerY !== renderedPointerY) {
-      renderedPointerX = nextPointerX;
-      renderedPointerY = nextPointerY;
-      setStyles(root, { "--pointer-x": nextPointerX, "--pointer-y": nextPointerY });
+    if (!mouse.matches || compact.matches) {
+      pointerX = 0;
+      pointerY = 0;
+    }
+    if (pointerX !== renderedPointerX || pointerY !== renderedPointerY) {
+      renderedPointerX = pointerX;
+      renderedPointerY = pointerY;
+      setStyles(root, { "--pointer-x": pointerX, "--pointer-y": pointerY });
     }
 
     if (position === previousPosition) {
@@ -316,7 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const section = hash === "#main" ? story : document.getElementById(hash.slice(1));
     const target = hash ? timeline.destinations.get(section) : 0;
-    if (target !== undefined) seek(target, smooth);
+    if (target !== undefined) seek(target, smooth, section);
     return section;
   }
 
@@ -356,12 +358,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Mesura quan s'ha assentat l'alçada animada del FAQ.
-  new ResizeObserver(() => {
-    if (!timeline || manual.offsetHeight === timeline.manualLength) return;
+  // Torna a mesurar quan canvien les mides del paper o de l'índex.
+  const contentResize = new ResizeObserver(() => {
     clearTimeout(measureTimer);
-    measureTimer = setTimeout(measure, 80);
-  }).observe(manual);
+    measureTimer = setTimeout(() => measure(true), 80);
+  });
+  for (const element of [manual, story, card, nav]) contentResize.observe(element);
 
   faq.addEventListener("focusin", (event) => {
     if (!timeline || !event.target.matches("summary:focus-visible")) return;
@@ -378,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
   mouse.addEventListener("change", schedule);
 
   window.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "mouse" && !(event.buttons & 1) && mouse.matches && timeline) {
+    if (event.pointerType === "mouse" && !(event.buttons & 1) && mouse.matches && !compact.matches && timeline) {
       pointerX = event.clientX / innerWidth * 2 - 1;
       pointerY = event.clientY / innerHeight * 2 - 1;
       schedule();

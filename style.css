@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Red+Hat+Display:ital,wght@0,400..700;1,400..700&display=swap");
+
 /* Tipografia, índex i estils de lectura */
 :root {
   color-scheme: dark;
@@ -6,8 +8,8 @@
   --stock: #e9e9e6;
   --red: #982a28;
   --red-light: #f08078;
-  --serif: Georgia, "Times New Roman", serif;
-  --sans: system-ui, sans-serif;
+  --serif: "PT Serif", Georgia, serif;
+  --sans: "Red Hat Display", system-ui, sans-serif;
   --nav-offset: clamp(0.6rem, 2.5vw, 2.3rem);
   --nav-width: clamp(5.9rem, 10vw, 9rem);
   --nav-space: 0px;
@@ -125,16 +127,15 @@ a {
   isolation: isolate;
   padding: clamp(1rem, 4.5vw, 4rem);
   min-block-size: clamp(12rem, 36vw, 32rem);
-  margin-inline: calc(var(--nav-offset) + var(--nav-width) + 1rem) clamp(0.75rem, 4vw, 3rem);
   background: #191919;
 }
 
-.brand h1 {
+h1 {
   font: 700 clamp(1.8rem, 6vw, 6.4rem)/0.95 var(--serif);
   letter-spacing: -0.055em;
 }
 
-.brand .mark {
+.mark {
   color: var(--red-light);
   font-style: italic;
 }
@@ -156,6 +157,11 @@ a {
 .layout,
 .site-footer {
   max-inline-size: 62rem;
+}
+
+.brand,
+.layout,
+.site-footer {
   margin-inline: calc(var(--nav-offset) + var(--nav-width) + 1rem) clamp(0.75rem, 4vw, 3rem);
 }
 
@@ -176,28 +182,32 @@ a {
   margin-block-start: 1.7rem;
 }
 
-.content h2,
-.sidebar h2 {
+h2 {
   font: 700 clamp(1.12rem, 1.9vw, 1.9rem)/1.1 var(--serif);
   letter-spacing: -0.035em;
 }
 
 .content h2 {
   padding-block-end: 0.38rem;
-  border-block-end: 1px solid #aeaeaa;
+}
+
+/* Dibuixa el filet com a fons per evitar vores gruixudes en perspectiva. */
+.content h2,
+#faq summary {
+  border-block-end: 1px solid transparent;
+  background: linear-gradient(var(--paper-rule, #aeaeaa), var(--paper-rule, #aeaeaa))
+    bottom / 100% 1px no-repeat border-box;
 }
 
 .content :is(h2, h3) + *,
 .content p + p,
-.content h3,
-.content address,
-.sidebar h3 {
+.content address {
   margin-block-start: 0.7em;
 }
 
-.content h3,
-.sidebar h3 {
+h3 {
   font-size: 1em;
+  margin-block-start: 0.7em;
 }
 
 .content ul,
@@ -288,10 +298,10 @@ a {
 }
 
 #faq summary {
+  --paper-rule: #a69e8f;
   font-weight: 650;
   cursor: pointer;
   padding: 0.5em 0.7em;
-  border-block-end: 1px solid #a69e8f;
 }
 
 #faq summary::marker {
@@ -346,7 +356,7 @@ a {
   --card-width: calc(var(--box-width) * 0.39);
   --card-min-height: calc(var(--box-depth) * 0.49);
   --card-x: calc(var(--book-x) + var(--book-width) * 0.10);
-  --paper-surface: url("img/paper-fibres.webp") center / 100% 100% no-repeat;
+  --paper-image: url("img/paper-fibres.webp");
   --origin-x: 50%;
   --origin-y: calc((100svh + var(--nav-space)) / 2);
   --board-layer: 2;
@@ -619,7 +629,6 @@ a {
 
   z-index: var(--book-layer, 4);
   inline-size: var(--book-width);
-  max-inline-size: none;
   padding: var(--book-pad) 0;
   background: none;
   pointer-events: none;
@@ -635,9 +644,7 @@ a {
   z-index: -1;
   inset: 0 0 auto;
   block-size: var(--book-show, 0px);
-  background: var(--paper-surface);
-  background-position: center top;
-  background-size: 100% var(--manual-height, 100%);
+  background: var(--paper-image) center top / 100% var(--manual-height, 100%) no-repeat;
   filter: drop-shadow(1px 3px 4px rgb(18 14 10 / calc(0.43 * var(--book-contact, 0))));
   pointer-events: none;
   content: "";
@@ -720,21 +727,18 @@ a {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--paper-surface);
+  background: var(--paper-image) center / 100% 100% no-repeat;
   filter: drop-shadow(1px 3px 4px rgb(18 14 10 / calc(0.43 * var(--story-contact, 1))));
   content: "";
 }
 
 .unboxing #introduccio h2 {
-  border-block-end-color: #a42e2a;
+  --paper-rule: #a42e2a;
   font-size: 1.62em;
 }
 
 .unboxing #mapa img {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  clip-path: inset(50%);
+  display: none;
 }
 
 /* La fitxa surt després del manual. El peu es manté a la interfície. */
@@ -764,7 +768,7 @@ a {
   inset: 0;
   background:
     linear-gradient(135deg, transparent 49%, #ad9f88 51%, #faf6ea 85%) right bottom / 0.85rem 0.85rem no-repeat,
-    var(--paper-surface);
+    var(--paper-image) center / 100% 100% no-repeat;
   content: "";
 }
 
@@ -803,7 +807,6 @@ a {
   padding: 0;
   color: #cfcfcb;
   font-size: 0.66rem;
-  font-weight: 400;
   text-shadow: 0 1px 3px #151515;
 }
 
@@ -842,8 +845,7 @@ a {
   }
 
   .main-nav a {
-    display: grid;
-    place-items: center;
+    align-content: center;
     min-block-size: 2.15rem;
     padding: 0.3rem 0.12rem;
     font-size: clamp(0.67rem, 2.85vw, 0.77rem);
@@ -868,6 +870,7 @@ a {
     --card-min-height: calc(var(--box-depth) * 0.56);
     --pan-x: calc(-1 * var(--book-x) * var(--camera-paper, 0));
     --case-zoom: 0;
+    transition: none;
   }
 
   .unboxing .content {
